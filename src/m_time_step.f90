@@ -17,8 +17,8 @@ module m_time_step
 
   real(dp), protected :: cfl_particles = 0.5_dp
 
-  ! Estimate of mobility for dielectric relaxation time
-  real(dp), protected :: drt_mobility = 0.075_dp
+  ! Estimated mobility for dielectric timestep
+  real(dp), protected :: drt_mobility_est = 0.075_dp
 
 contains
 
@@ -32,17 +32,20 @@ contains
          "The minimum timestep (s)")
     call CFG_add_get(cfg, "cfl_particles", cfl_particles, &
          "CFL number for particles")
-    call CFG_add_get(cfg, "drt_mobility", drt_mobility, &
+    call CFG_add_get(cfg, "drt_mobility_est", drt_mobility_est, &
          "Estimate of mobility for dielectric relaxation time")
-
   end subroutine time_step_init
 
-  function dielectric_relaxation_time(n_max) result(drt)
+  function dielectric_relaxation_time(n_max, cfg) result(drt)
     use m_units_constants
+    use m_refine, only: drt_mobility
+    use m_config
+    type(CFG_t), intent(inout) :: cfg
     real(dp), intent(in) :: n_max
     real(dp)             :: drt
 
     drt = UC_eps0 / (UC_elem_charge * max(n_max, 1.0e-10_dp) * drt_mobility)
+    !drt = UC_eps0 / (UC_elem_charge * max(n_max, 1.0e-10_dp) * drt_mobility_est)
   end function dielectric_relaxation_time
 
   !> This routine can be used to estimate the error in the electric field. It

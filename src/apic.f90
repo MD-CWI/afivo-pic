@@ -265,7 +265,7 @@ program apic
      call af_tree_max_cc(tree, i_electron, max_elec_dens)
      n_elec      = pc%get_num_real_part()
      dt_cfl      = PM_get_max_dt(pc, GL_rng, n_samples, cfl_particles)
-     dt_drt      = dielectric_relaxation_time(max_elec_dens)
+     dt_drt      = dielectric_relaxation_time(max_elec_dens, cfg)
      dt_growth   = get_new_dt(GL_dt, abs(1-n_elec/max(1.0_dp, n_elec_prev)), &
           20.0e-2_dp)
      GL_dt       = min(dt_cfl, dt_growth, dt_drt)

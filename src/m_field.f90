@@ -60,13 +60,13 @@ module m_field
   real(dp), public, protected :: field_rod_radius = -1.0_dp
 
   !> ===========================================================================
-  !> Electrode 1: fraction of conical part (if conical)
+  !> Electrode: fraction of conical part (if conical)
   real(dp) :: cone_length_frac = -1.0e100_dp
-  !> Electrode 1: tip radius (if conical)
+  !> Electrode: tip radius (if conical)
   real(dp) :: cone_tip_radius = -1.0e100_dp
-  !> Electrode 1: 'origin' of spherical tip (if conical)
+  !> Electrode: 'origin' of spherical tip (if conical)
   real(dp) :: cone_tip_center(NDIM)
-  !> Electrode 1: radius of curvature of spherical tip (if conical)
+  !> Electrode: radius of curvature of spherical tip (if conical)
   real(dp) :: cone_tip_r_curvature
   character(GL_slen) :: electrode_type
 
@@ -154,13 +154,9 @@ contains
         cone_length_frac > 1.0_dp) then
         error stop "Invalid cone_length_frac"
     end if
-    call get_conical_rod_properties( &
-          field_rod_r0 * domain_len, &
-          field_rod_r1 * domain_len, &
-          field_rod_radius, &
-          cone_tip_radius, &
-          cone_tip_center, &
-          cone_tip_r_curvature)
+    call get_conical_rod_properties(field_rod_r0 * domain_len, &
+          field_rod_r1 * domain_len, field_rod_radius, &
+          cone_tip_radius, cone_tip_center, cone_tip_r_curvature)
    case default
            error stop "Unknown electrode type"
    end select

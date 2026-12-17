@@ -45,12 +45,18 @@ module m_refine
 
   ! Maximum coordinate of the refinement regions
   real(dp), protected, allocatable :: refine_regions_rmax(:,:)
+  
+  ! Maxium value of the mobility const. used for dt_drt
+  real(dp) :: drt_mobility
 
   ! Table with transport data vs electric field
   type(LT_t), protected :: td_tbl
 
   ! Index of alpha transport data
   integer, parameter :: i_td_alpha = 1
+  
+  ! Index of the mu transport data
+  integer, parameter :: i_td_mu = 1
 
 contains
 
@@ -201,7 +207,8 @@ contains
     integer                    :: table_size       = 500
     real(dp)                   :: max_electric_fld
     real(dp), allocatable      :: x_data(:), y_data(:)
-    character(len=GL_slen)     :: data_name
+    real(dp), allocatable      :: x_mu(:), y_mu(:)
+    character(len=GL_slen)     :: data_name, data_name_mu
 
     call CFG_add_get(cfg, "gas%transport_data_file", td_file, &
          "Input file with transport data")
@@ -214,25 +221,40 @@ contains
     ! Fill table with data
     if (td_old_style) then
        data_name = "efield[V/m]_vs_alpha[1/m]"
+       data_name_mu = "efield[V/m]_vs_mu[m2/Vs]"
        call CFG_add_get(cfg, "td_alpha_name", data_name, &
             "The name of the eff. ionization coeff. (V/m vs alpha)")
        call table_from_file(td_file, trim(data_name), x_data, y_data)
+       call CFG_add_get(cfg, "td_mu_name", data_name_mu, &
+            "The name of the mobility coeff. (V/m vs mu)")
+       call table_from_file(td_file, trim(data_name_mu), x_mu, y_mu)
+
     else
        data_name = "Townsend ioniz. coef. alpha/N (m2)"
+       data_name_mu = "Mobility *N (1/m/V/s)"
        call CFG_add_get(cfg, "td_alpha_name", data_name, &
             "The name of the eff. ionization coeff. (Td vs alpha/N)")
        call table_from_file(td_file, trim(data_name), x_data, y_data)
+       call CFG_add_get(cfg, "td_mu_name", data_name_mu, &
+            "The name of the mobility coeff. (Td vs mu*N)")
+       call table_from_file(td_file, trim(data_name_mu), x_mu, y_mu)
+
 
        ! Convert Td to V/m and alpha to 1/m
        x_data = x_data * gas_number_dens / 1e21_dp
        y_data = y_data * gas_number_dens
-    end if
 
+       x_mu = x_mu * gas_number_dens * 1e21_dp
+       y_mu = y_mu / gas_number_dens
+    end if
+    
+    drt_mobility = maxval(y_mu) 
     max_electric_fld = x_data(size(x_data))
     td_tbl = LT_create(0.0_dp, max_electric_fld, table_size, 1, &
          extrapolate_above=.true.)
 
     call LT_set_col(td_tbl, i_td_alpha, x_data, y_data)
+    call LT_set_col(td_tbl, i_td_mu, x_mu, y_mu)
 
   end subroutine load_transport_data
 
