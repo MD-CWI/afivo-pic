@@ -254,8 +254,6 @@ contains
          extrapolate_above=.true.)
 
     call LT_set_col(td_tbl, i_td_alpha, x_data, y_data)
-    call LT_set_col(td_tbl, i_td_mu, x_mu, y_mu)
-
   end subroutine load_transport_data
 
   !> Routine to read in tabulated data from a file
